@@ -145,6 +145,8 @@ scripts/release/release.sh --simulate patch
 
 创建 GitHub Release 前，workflow 对 `release-assets/` 下全部文件执行 `sha256sum` 生成 `checksums.txt` 并一同上传；在线更新依赖它校验下载包（见 [部署与持久化](deployment.md)），修改资产名称或删除该步骤时须同步 `updater.ChecksumsAssetName` 和 `controllers/update.go`。
 
+程序内「在线更新」的版本检查、版本列表和下载都固定指向本仓库发布：`internal/github` 的 `DefaultRepoOwner` / `DefaultRepoName` 是唯一来源，`controllers/update.go` 与 `internal/github/manager.go` 的连通性探测必须引用它们，不得另行写死仓库名。更换发布仓库（例如仓库转移或改名）时只改这两个常量并同步本段，避免更新器继续指向别处、给用户推送非本仓库的版本。
+
 GitHub Release 的标题直接使用 `v<major>.<minor>.<patch>` tag，不额外添加 `Release` 前缀；正文取自上一步提交的 `.changes/v0.xx.xx.md`。release workflow 会拒绝重复 GitHub Release、缺失 `.changes/<tag>.md` 或任一源码 manifest 与 tag 版本不符的发布。
 
 发布二进制包按平台保留不同的运行文件：Linux `.tar.gz` 包包含 `scripts/docker-entrypoint.sh` 和 `scripts/watch_update.sh`，供 Docker 在线更新复用；systemd 在线更新只从该包取 `QMediaSync` 和 `web_statics/` 替换安装目录，修改包内这两项的名称或位置时须同步更新 `controllers/update.go`。Windows `.zip` 包只包含 `QMediaSync.exe`、`web_statics/` 和 `icon.ico`（存在时），不包含 Docker 脚本。Windows 在线更新由 `QMediaSync.exe -update <目录>` 完成，不执行这些 shell 脚本。

@@ -58,6 +58,15 @@ const (
 	GithubProxyURL = "https://gh.llkk.cc"
 )
 
+// 在线更新与版本查询使用的 GitHub 仓库。发布产物统一发布在这里，
+// 更新检查、连通性探测和版本列表都必须引用同一组常量，避免指向其它仓库。
+const (
+	// DefaultRepoOwner 发布仓库所有者
+	DefaultRepoOwner = "wabisabi926"
+	// DefaultRepoName 发布仓库名称
+	DefaultRepoName = "QMediaSync-mod"
+)
+
 var defaultManager *Manager
 
 // InitManager 初始化 GitHub 访问管理器
@@ -127,7 +136,7 @@ func (m *Manager) TestConnection(connType ConnectionType, proxyURL string) bool 
 		defer transport.CloseIdleConnections()
 	}
 
-	resp, err := client.Get("https://api.github.com/repos/chen8945/QMediaSync/releases")
+	resp, err := client.Get(fmt.Sprintf("https://api.github.com/repos/%s/%s/releases", DefaultRepoOwner, DefaultRepoName))
 	if err != nil {
 		return false
 	}

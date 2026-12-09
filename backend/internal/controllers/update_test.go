@@ -341,7 +341,8 @@ func TestUpdateToVersionRejectsUnavailableTargetsBeforeDownload(t *testing.T) {
 			requests := 0
 			http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
 				requests++
-				if req.URL.Host != "api.github.com" || req.URL.Path != "/repos/chen8945/QMediaSync/releases" {
+				expectedPath := fmt.Sprintf("/repos/%s/%s/releases", github.DefaultRepoOwner, github.DefaultRepoName)
+				if req.URL.Host != "api.github.com" || req.URL.Path != expectedPath {
 					t.Errorf("target refusal attempted a download: %s", req.URL)
 					return nil, errors.New("unexpected download")
 				}

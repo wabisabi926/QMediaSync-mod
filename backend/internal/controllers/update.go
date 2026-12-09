@@ -462,7 +462,7 @@ func UpdateToVersion(c *gin.Context) {
 
 	// Gitee 渠道暂未启用：本仓库尚未在 Gitee 发布。保留实现，待建立 Gitee 镜像仓库后取消注释并恢复 if/else 即可。
 	// if channel == "gitee" {
-	// 	giteeUpdater := updater.NewGiteeUpdater("chen8945", "QMediaSync", helpers.Version)
+	// 	giteeUpdater := updater.NewGiteeUpdater(github.DefaultRepoOwner, github.DefaultRepoName, helpers.Version)
 	// 	downloadURL, _, _, err = giteeUpdater.GetReleaseDownloadURL(version)
 	// 	if err != nil {
 	// 		httpapi.Failure(c, http.StatusBadRequest, httpapi.Error{Code: "INVALID_REQUEST", Message: "版本不存在", Data: nil})
@@ -470,7 +470,7 @@ func UpdateToVersion(c *gin.Context) {
 	// 	}
 	// } else {
 	{
-		ghUpdater := updater.NewGitHubUpdater("chen8945", "QMediaSync", helpers.Version)
+		ghUpdater := updater.NewGitHubUpdater(github.DefaultRepoOwner, github.DefaultRepoName, helpers.Version)
 		downloadURL, checksumURL, _, err = ghUpdater.GetReleaseDownloadURL(version)
 		if err != nil {
 			if errors.Is(err, updater.ErrReleaseUnavailable) {
@@ -657,7 +657,7 @@ func listReleases(passCache bool, channel string) ([]version, error) {
 
 	// Gitee 渠道暂未启用：本仓库尚未在 Gitee 发布。保留实现，待建立 Gitee 镜像仓库后取消注释并恢复 if/else 即可。
 	// if channel == "gitee" {
-	// 	giteeUpdater := updater.NewGiteeUpdater("chen8945", "QMediaSync", helpers.Version)
+	// 	giteeUpdater := updater.NewGiteeUpdater(github.DefaultRepoOwner, github.DefaultRepoName, helpers.Version)
 	// 	giteeUpdater.IncludePreRelease = false
 	// 	releases, err = giteeUpdater.GetLatestStableReleases(5)
 	// 	if err != nil {
@@ -666,7 +666,7 @@ func listReleases(passCache bool, channel string) ([]version, error) {
 	// 	}
 	// } else {
 	{
-		ghUpdater := updater.NewGitHubUpdater("chen8945", "QMediaSync", helpers.Version)
+		ghUpdater := updater.NewGitHubUpdater(github.DefaultRepoOwner, github.DefaultRepoName, helpers.Version)
 		ghUpdater.IncludePreRelease = false
 		releases, err = ghUpdater.GetLatestStableReleases(5)
 		if err != nil {
@@ -679,7 +679,7 @@ func listReleases(passCache bool, channel string) ([]version, error) {
 		return []version{}, nil
 	}
 
-	helpers.AppLogger.Infof("找到 %s/%s 的 %d 个最新版本（channel：%s）", "chen8945", "QMediaSync", len(releases), channel)
+	helpers.AppLogger.Infof("找到 %s/%s 的 %d 个最新版本（channel：%s）", github.DefaultRepoOwner, github.DefaultRepoName, len(releases), channel)
 	versionList := make([]version, 0)
 	for i, release := range releases {
 		versionList = append(versionList, version{

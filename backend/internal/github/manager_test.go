@@ -360,3 +360,10 @@ func TestManagerRetiresPrivateConnections(t *testing.T) {
 		}
 	}
 }
+
+// 在线更新与版本查询固定指向本仓库发布，避免更新器把用户推送到其它仓库的版本。
+func TestReleaseRepositoryConstants(t *testing.T) {
+	if DefaultRepoOwner != "wabisabi926" || DefaultRepoName != "QMediaSync-mod" {
+		t.Fatalf("发布仓库常量被改为 %s/%s，更新器会指向非本仓库发布", DefaultRepoOwner, DefaultRepoName)
+	}
+}

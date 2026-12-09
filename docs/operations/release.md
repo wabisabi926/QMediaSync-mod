@@ -165,7 +165,9 @@ GHCR 镜像同时构建 `linux/amd64` 和 `linux/arm64`。Dockerfile 中的 `TAR
 
 `scripts/release/install-fnpack.sh <安装目录>` 默认从 [官方 fnpack 下载页](https://developer.fnnas.com/docs/cli/fnpack/) 解析当前构建机平台的最新稳定版本，按数字版本排序，下载一次供两种应用架构共用。工具架构是构建机架构，与 FPK 的目标架构分开。
 
-覆盖优先级为 `FNPACK_DOWNLOAD_URL` > `FNPACK_VERSION` > 官网最新。工作流保留同名 URL Secret，并可通过仓库变量 `FNPACK_VERSION` 指定稳定版本以复现；默认无需配置。脚本执行工具核对版本，记录实际版本、来源和下载文件 SHA-256 到日志及 `fnpack-source.txt`，自定义 URL 隐去，避免暴露凭据。自行计算哈希只是记录下载内容，不代表官方签名验证。页面解析、下载或工具运行失败均停止发布，不回退旧版或悄悄跳过。
+覆盖优先级为 `FNPACK_DOWNLOAD_URL` > `FNPACK_VERSION` > 官网最新。工作流保留同名 URL Secret，并可通过仓库变量 `FNPACK_VERSION` 指定稳定版本以复现。脚本执行工具核对版本，记录实际版本、来源和下载文件 SHA-256 到日志及 `fnpack-source.txt`，自定义 URL 隐去，避免暴露凭据。自行计算哈希只是记录下载内容，不代表官方签名验证。页面解析、下载或工具运行失败均停止发布，不回退旧版或悄悄跳过。
+
+**必须固定 `FNPACK_VERSION`**：官网最新版 fnpack（1.3.4 起）默认要求开发者私钥和证书签名，未配置时报 `Packing failed. Developer certificate is not configured.` 并使 FPK 打包失败；仅 `--nosign` 可绕过，但产物标注"不得分发"，不能用于发布。因此仓库需在 Settings → Secrets and variables → Actions → Variables 配置 `FNPACK_VERSION=1.0.1`（该版本 `fnpack build` 无需证书）。这是**仓库变量而非源码配置**：仓库迁移、重建或删除变量后会回退到官网最新版并重新失败，届时按本节重新设置即可。若将来配置了飞牛开发者证书，可改回最新版或保留 `FNPACK_DOWNLOAD_URL` 指向受控工具。
 
 FPK 的正式发布版本在 `scripts/release/release.sh` 的 `chore: release vX.Y.Z` 提交中写入两份源码 manifest，和 `CHANGELOG.md`、`.changes/vX.Y.Z.md` 一起审查、提交、打 tag，并同步 main/dev。正式版 CI metadata 和 `package-fnos.sh` 只校验 `version=X.Y.Z`，不覆写 staging 或源码以掩盖版本错误。实际提交/推送后失败时保留这个完整提交并报告状态，不能只回滚 manifest。
 
